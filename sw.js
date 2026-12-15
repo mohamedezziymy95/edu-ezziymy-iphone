@@ -1,4 +1,4 @@
-const CACHE = 'edu-shell-v4-repo-only';
+const CACHE = 'edu-shell-v5-pdf-fix';
 const CORE_FILES = [
   "./",
   "index.html",

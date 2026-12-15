@@ -228,12 +228,48 @@ const Backend = (() => {
   const expired = a =>
     a.mode === 'exam' && Date.now() - Date.parse(a.started) >= a.test.duration * 60000;
 
-  async function blob(p, saveOffline = true) {
-    const cachedBlob = await get('file:' + p);
-    if (cachedBlob) return cachedBlob;
+  async function fetchPdfArrayBuffer(p) {
+    const directUrl = url(p);
+    let resp;
+    try {
+      resp = await fetchWithTimeout(directUrl, 30000);
+    } catch (_) {
+      resp = await fetch(p, { cache: 'no-store' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    }
+    const buf = await resp.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    const sig = new TextDecoder().decode(bytes.slice(0, 5));
+    if (sig !== '%PDF-') {
+      // بعض الملفات على GitHub LFS أو روابط تحويل قد ترجع نصاً أو صفحة
+      const textSample = new TextDecoder().decode(bytes.slice(0, 300));
+      if (textSample.includes('git-lfs.github.com')) {
+        throw new Error('هذا الملف مخزّن عبر Git LFS ولا يدعم التحميل المباشر من raw.githubusercontent.com');
+      }
+    }
+    return new Blob([buf], { type: 'application/pdf' });
+  }
 
-    const r = await fetchWithTimeout(url(p), 30000);
-    const b = await r.blob();
+  async function blob(p, saveOffline = true) {
+    const isPdf = /\.pdf$/i.test(p);
+    const cachedBlob = await get('file:' + p);
+    if (cachedBlob) {
+      if (isPdf && cachedBlob.type !== 'application/pdf') {
+        return new Blob([await cachedBlob.arrayBuffer()], { type: 'application/pdf' });
+      }
+      return cachedBlob;
+    }
+
+    const b = isPdf ? await fetchPdfArrayBuffer(p) : await (async () => {
+      let r;
+      try {
+        r = await fetchWithTimeout(url(p), 30000);
+      } catch (_) {
+        r = await fetch(p);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+      }
+      return r.blob();
+    })();
 
     if (saveOffline) {
       if (b.size > 25 * 1024 * 1024) {
