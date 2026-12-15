@@ -1,40 +1,784 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <meta name="theme-color" content="#5046c7">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Edu Ezziymy">
-  <script defer src="core.js"></script>
-  <script defer src="viewer.js"></script>
-  <script defer src="backend.js"></script>
-  <title>Edu Ezziymy</title>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="katex/katex.min.css">
-  <script defer src="katex/katex.min.js"></script>
-  <script defer src="katex/auto-render.min.js"></script>
-  <link rel="stylesheet" href="mobile.css">
-  <script defer src="app.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Edu_Ezziymy | فضاء التلميذ والأستاذ</title>
+    
+    <!-- إعدادات تطبيق الويب للآيفون (iOS Safari PWA) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Edu_Ezziymy">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f4c81">
+
+    <!-- خطوط عربية وفرنسية واضحة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #0f4c81;
+            --primary-light: #1b6ca8;
+            --accent: #f59e0b;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --safe-top: env(safe-area-inset-top, 20px);
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text-main);
+            padding-bottom: calc(24px + var(--safe-bottom));
+            overflow-x: hidden;
+        }
+
+        /* شريط علوي مطابق لتصميم Edu_Ezziymy */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: calc(14px + var(--safe-top)) 16px 18px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(15, 76, 129, 0.18);
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .brand-text h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .brand-text p {
+            margin: 0;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .refresh-btn {
+            background: rgba(255, 255, 255, 0.16);
+            border: none;
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .refresh-btn:active {
+            transform: scale(0.94);
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        /* شريط البحث */
+        .search-box {
+            margin-top: 12px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 38px 10px 14px;
+            border-radius: 12px;
+            border: none;
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .search-box span {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        /* مسار التنقل (Breadcrumbs) */
+        .nav-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px 4px 16px;
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+        }
+        .nav-bar::-webkit-scrollbar { display: none; }
+
+        .back-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .crumb {
+            background: white;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .crumb.active {
+            background: #e0f2fe;
+            color: var(--primary);
+            border-color: #bae6fd;
+        }
+
+        /* قائمة المحتوى */
+        .container {
+            padding: 10px 16px;
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin: 10px 4px 8px 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .items-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .item-card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 13px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+            cursor: pointer;
+        }
+
+        .item-card:active {
+            transform: scale(0.985);
+            background-color: #f8fafc;
+        }
+
+        .item-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .icon-folder { background: #fef3c7; color: #d97706; }
+        .icon-pdf { background: #fee2e2; color: #dc2626; }
+        .icon-word { background: #dbeafe; color: #2563eb; }
+        .icon-excel { background: #dcfce7; color: #16a34a; }
+        .icon-img { background: #f3e8ff; color: #9333ea; }
+        .icon-other { background: #f1f5f9; color: #475569; }
+
+        .item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0 0 3px 0;
+            word-break: break-word;
+            line-height: 1.35;
+        }
+
+        .item-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .badge-folder { background: #fef3c7; color: #b45309; }
+        .badge-pdf { background: #fee2e2; color: #b91c1c; }
+        .badge-doc { background: #dbeafe; color: #1d4ed8; }
+        .badge-img { background: #f3e8ff; color: #7e22ce; }
+
+        .item-arrow {
+            color: #94a3b8;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        /* حالة التحميل والخطأ */
+        .loader-box, .empty-box {
+            text-align: center;
+            padding: 45px 20px;
+            background: white;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-top: 12px;
+        }
+
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 4px solid #e2e8f0;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 12px auto;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* نافذة المعاينة المتكاملة لـ Safari */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.75);
+            z-index: 999;
+            flex-direction: column;
+            padding-top: var(--safe-top);
+            padding-bottom: var(--safe-bottom);
+        }
+
+        .modal.open { display: flex; }
+
+        .modal-header {
+            background: #0f172a;
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .modal-title {
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-download { background: #10b981; color: white; }
+        .btn-close { background: #ef4444; color: white; }
+
+        .modal-body {
+            flex: 1;
+            background: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+            position: relative;
+        }
+
+        .modal-body iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: white;
+        }
+
+        .modal-body img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+    </style>
 </head>
 <body>
-  <div id="app">
-    <div class="boot">
-      <div class="spinner"></div>
-      <h1>Edu Ezziymy</h1>
-      <p>جارٍ تجهيز مساحة التعلّم…</p>
+
+    <header>
+        <div class="header-top">
+            <div class="brand">
+                <div class="brand-icon">⚛️</div>
+                <div class="brand-text">
+                    <h1>Edu_Ezziymy</h1>
+                    <p>دروس، تمارين وفروض الفيزياء والكيمياء</p>
+                </div>
+            </div>
+            <button class="refresh-btn" onclick="forceRefresh()" title="تحديث المحتوى">🔄</button>
+        </div>
+        <div class="search-box">
+            <span>🔍</span>
+            <input type="text" id="searchInput" placeholder="ابحث عن درس، سلسلة، فرض..." oninput="filterItems()">
+        </div>
+    </header>
+
+    <!-- شريط التنقل والمسار -->
+    <div class="nav-bar" id="navBar"></div>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="container">
+        <div class="section-title" id="sectionHeader" style="display:none;">
+            <span id="currentFolderLabel">المحتويات</span>
+            <span id="itemsCount">0 عنصر</span>
+        </div>
+        <div id="contentArea"></div>
     </div>
-  </div>
-  <div id="toast" role="status" aria-live="polite"></div>
-  <div id="busy" hidden>
-    <div class="spinner"></div>
-    <strong id="busy-label"></strong>
-    <span>Edu Ezziymy</span>
-  </div>
-  <dialog id="modal"></dialog>
+
+    <!-- نافذة معاينة الملفات (PDF / صور / مستندات) -->
+    <div class="modal" id="previewModal">
+        <div class="modal-header">
+            <div class="modal-title" id="modalTitle">معاينة الملف</div>
+            <div class="modal-actions">
+                <a id="modalDownloadBtn" href="#" target="_blank" rel="noopener" class="btn-action btn-download">⬇️ فتح / تحميل</a>
+                <button class="btn-action btn-close" onclick="closeModal()">✕ إغلاق</button>
+            </div>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // إعدادات المستودع المطابقة لتطبيق Edu_Ezziymy على الأندرويد
+        // =========================================================================
+        const REPO_OWNER = "mohamedezziymy95";
+        const REPO_NAME = "techer-files";
+        const BRANCH = "main";
+
+        // 1. قائمة الملفات والمجلدات التقنية التي يتم تجاهلها تماماً (لا تظهر للتلميذ)
+        const IGNORED_NAMES = new Set([
+            "index.html", "404.html", "manifest.json", "sw.js", "service-worker.js",
+            "readme.md", "license", "cname", ".gitignore", ".gitattributes",
+            ".ds_store", "thumbs.db", "desktop.ini", "package.json", "package-lock.json"
+        ]);
+
+        const IGNORED_PREFIXES = [".", "_"]; // تجاهل .github, .vscode, _config.yml ...
+        
+        // 2. الامتدادات البيداغوجية المسموح بعرضها فقط (نفس فلتر تطبيق الأندرويد)
+        const ALLOWED_EXTENSIONS = new Set([
+            "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
+            "jpg", "jpeg", "png", "gif", "webp", "txt", "zip", "rar", "mp4"
+        ]);
+
+        // 3. ترتيب الأولوية للمستويات الدراسية في الواجهة الرئيسية (إذا وجدت)
+        const LEVEL_PRIORITY = [
+            "الجدع", "جذع", "tronc", "tcs",
+            "الأولى", "اولى", "1bac", "1 bac",
+            "الثانية", "ثانية", "2bac", "2 bac",
+            "أولمبياد", "olympiad", "فروض", "امتحانات"
+        ];
+
+        let currentPath = "";
+        let currentItems = [];
+        const memoryCache = {}; // تخزين مؤقت سريع لتجنب تجاوز حدود GitHub API
+
+        // دالة تنظيف اسم الملف للعرض (إزالة الامتداد واستبدال _ بمسافة)
+        function formatDisplayName(name, isDir) {
+            let clean = name;
+            if (!isDir) {
+                const lastDot = clean.lastIndexOf(".");
+                if (lastDot > 0) clean = clean.substring(0, lastDot);
+            }
+            return clean.replace(/_/g, " ").trim();
+        }
+
+        // الحصول على امتداد الملف
+        function getExtension(filename) {
+            const parts = filename.split(".");
+            return parts.length > 1 ? parts.pop().toLowerCase() : "";
+        }
+
+        // تحديد هل العنصر صالح للعرض أم يجب إخفاؤه
+        function isValidPedagogicalItem(item) {
+            const nameLower = item.name.toLowerCase();
+
+            // استبعاد الملفات/المجلدات المخفية أو التقنية
+            if (IGNORED_NAMES.has(nameLower)) return false;
+            if (IGNORED_PREFIXES.some(p => nameLower.startsWith(p))) return false;
+
+            if (item.type === "dir") {
+                return true;
+            }
+
+            if (item.type === "file") {
+                // استبعاد الملفات الفارغة أو المعطوبة (0 بايت)
+                if (typeof item.size === "number" && item.size === 0) return false;
+                const ext = getExtension(nameLower);
+                return ALLOWED_EXTENSIONS.has(ext);
+            }
+
+            return false;
+        }
+
+        // ترتيب ذكي مطابق للأندرويد: المجلدات أولاً، ثم ترتيب المستويات، ثم الترقيم الطبيعي (1, 2, 10)
+        function sortItemsLikeAndroid(items) {
+            const collator = new Intl.Collator(["ar", "fr", "en"], { numeric: true, sensitivity: "base" });
+
+            function getPriorityScore(name) {
+                const lower = name.toLowerCase();
+                for (let i = 0; i < LEVEL_PRIORITY.length; i++) {
+                    if (lower.includes(LEVEL_PRIORITY[i])) return i;
+                }
+                return 999;
+            }
+
+            return items.sort((a, b) => {
+                // 1. المجلدات قبل الملفات دائماً
+                if (a.type !== b.type) {
+                    return a.type === "dir" ? -1 : 1;
+                }
+                // 2. أولوية المستويات الدراسية في الجذر
+                if (currentPath === "" && a.type === "dir") {
+                    const pA = getPriorityScore(a.name);
+                    const pB = getPriorityScore(b.name);
+                    if (pA !== pB) return pA - pB;
+                }
+                // 3. الترتيب الطبيعي للأرقام والحروف (الدرس 1 قبل الدرس 2 قبل الدرس 10)
+                return collator.compare(a.name, b.name);
+            });
+        }
+
+        // تنسيق حجم الملف
+        function formatBytes(bytes) {
+            if (!bytes || bytes === 0) return "";
+            const k = 1024;
+            const sizes = ["B", "KB", "MB", "GB"];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
+        }
+
+        // جلب المحتويات من مستودع GitHub الرئيسي فقط
+        async function fetchDirectory(path = "", bypassCache = false) {
+            currentPath = path;
+            document.getElementById("searchInput").value = "";
+            renderBreadcrumbs();
+
+            const contentArea = document.getElementById("contentArea");
+            const sectionHeader = document.getElementById("sectionHeader");
+
+            if (!bypassCache && memoryCache[path]) {
+                currentItems = memoryCache[path];
+                renderItems(currentItems);
+                return;
+            }
+
+            sectionHeader.style.display = "none";
+            contentArea.innerHTML = `
+                <div class="loader-box">
+                    <div class="spinner"></div>
+                    <div style="font-weight:700; color:var(--primary);">جاري جلب الملفات والمجلدات...</div>
+                    <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">المستودع الرسمي Edu_Ezziymy</div>
+                </div>
+            `;
+
+            try {
+                // ترميز المسار لدعم الحروف العربية والمسافات في الروابط بشكل سليم في Safari
+                const encodedPath = path.split("/").map(seg => encodeURIComponent(seg)).join("/");
+                const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${encodedPath}?ref=${BRANCH}`;
+
+                const response = await fetch(apiUrl, {
+                    headers: { "Accept": "application/vnd.github.v3+json" }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`خطأ في الاتصال بالمستودع (${response.status})`);
+                }
+
+                const rawData = await response.json();
+                if (!Array.isArray(rawData)) {
+                    throw new Error("المسار المطلوب ليس مجلداً صالحاً.");
+                }
+
+                // تصفية وترتيب العناصر بنفس منطق تطبيق الأندرويد
+                const filtered = rawData.filter(isValidPedagogicalItem);
+                const sorted = sortItemsLikeAndroid(filtered);
+
+                memoryCache[path] = sorted;
+                currentItems = sorted;
+                renderItems(sorted);
+
+            } catch (err) {
+                contentArea.innerHTML = `
+                    <div class="empty-box">
+                        <div style="font-size:36px; margin-bottom:8px;">⚠️</div>
+                        <div style="font-weight:700; color:#dc2626;">تعذر تحميل المحتوى</div>
+                        <div style="font-size:13px; color:var(--text-muted); margin:6px 0 14px 0;">${err.message}</div>
+                        <button class="back-btn" onclick="fetchDirectory('${path}', true)">إعادة المحاولة</button>
+                    </div>
+                `;
+            }
+        }
+
+        // تحديث إجباري
+        function forceRefresh() {
+            delete memoryCache[currentPath];
+            fetchDirectory(currentPath, true);
+        }
+
+        // رسم شريط التنقل (الرئيسية > المستوى > الدرس)
+        function renderBreadcrumbs() {
+            const navBar = document.getElementById("navBar");
+            const parts = currentPath ? currentPath.split("/") : [];
+
+            let html = "";
+            if (parts.length > 0) {
+                const parentPath = parts.slice(0, -1).join("/");
+                html += `<button class="back-btn" onclick="fetchDirectory('${parentPath.replace(/'/g, "\\'")}')">⬅️ رجوع</button>`;
+            }
+
+            html += `<div class="crumb ${parts.length === 0 ? 'active' : ''}" onclick="fetchDirectory('')">🏠 الرئيسية</div>`;
+
+            let accumulated = "";
+            parts.forEach((part, idx) => {
+                accumulated += (idx === 0 ? "" : "/") + part;
+                const isLast = idx === parts.length - 1;
+                const safePath = accumulated.replace(/'/g, "\\'");
+                html += `<span style="color:#94a3b8;">/</span>`;
+                html += `<div class="crumb ${isLast ? 'active' : ''}" onclick="fetchDirectory('${safePath}')">${formatDisplayName(part, true)}</div>`;
+            });
+
+            navBar.innerHTML = html;
+        }
+
+        // عرض البطاقات (مجلدات وملفات)
+        function renderItems(items) {
+            const contentArea = document.getElementById("contentArea");
+            const sectionHeader = document.getElementById("sectionHeader");
+            const currentFolderLabel = document.getElementById("currentFolderLabel");
+            const itemsCount = document.getElementById("itemsCount");
+
+            sectionHeader.style.display = "flex";
+            const folderName = currentPath ? formatDisplayName(currentPath.split("/").pop(), true) : "المستويات والأقسام الرئيسية";
+            currentFolderLabel.textContent = folderName;
+            itemsCount.textContent = `${items.length} عنصر`;
+
+            if (items.length === 0) {
+                contentArea.innerHTML = `
+                    <div class="empty-box">
+                        <div style="font-size:38px; margin-bottom:8px;">📂</div>
+                        <div style="font-weight:700;">لا توجد ملفات متاحة في هذا القسم حالياً</div>
+                        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">سيتم إضافة الدروس والتمارين قريباً</div>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `<div class="items-grid">`;
+            items.forEach(item => {
+                const isDir = item.type === "dir";
+                const ext = isDir ? "folder" : getExtension(item.name);
+                const displayName = formatDisplayName(item.name, isDir);
+                const safePath = item.path.replace(/'/g, "\\'");
+
+                let iconClass = "icon-other";
+                let iconEmoji = "📄";
+                let badgeHtml = `<span class="badge">${ext.toUpperCase()}</span>`;
+
+                if (isDir) {
+                    iconClass = "icon-folder";
+                    iconEmoji = "📁";
+                    badgeHtml = `<span class="badge badge-folder">مجلد</span>`;
+                } else if (ext === "pdf") {
+                    iconClass = "icon-pdf";
+                    iconEmoji = "📕";
+                    badgeHtml = `<span class="badge badge-pdf">PDF</span>`;
+                } else if (["doc", "docx"].includes(ext)) {
+                    iconClass = "icon-word";
+                    iconEmoji = "📘";
+                    badgeHtml = `<span class="badge badge-doc">Word</span>`;
+                } else if (["xls", "xlsx"].includes(ext)) {
+                    iconClass = "icon-excel";
+                    iconEmoji = "📗";
+                    badgeHtml = `<span class="badge badge-doc">Excel</span>`;
+                } else if (["jpg", "jpeg", "png", "gif", "webp"].includes(ext)) {
+                    iconClass = "icon-img";
+                    iconEmoji = "🖼️";
+                    badgeHtml = `<span class="badge badge-img">صورة</span>`;
+                }
+
+                const sizeStr = !isDir && item.size ? `<span>• ${formatBytes(item.size)}</span>` : "";
+
+                if (isDir) {
+                    html += `
+                        <div class="item-card" onclick="fetchDirectory('${safePath}')">
+                            <div class="item-icon ${iconClass}">${iconEmoji}</div>
+                            <div class="item-info">
+                                <div class="item-title">${displayName}</div>
+                                <div class="item-meta">${badgeHtml} <span>اضغط لفتح المجلد</span></div>
+                            </div>
+                            <div class="item-arrow">❮</div>
+                        </div>
+                    `;
+                } else {
+                    const rawUrl = item.download_url || `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/${item.path.split("/").map(encodeURIComponent).join("/")}`;
+                    const safeUrl = rawUrl.replace(/'/g, "\\'");
+                    const safeTitle = displayName.replace(/'/g, "\\'");
+                    html += `
+                        <div class="item-card" onclick="openFile('${safeUrl}', '${safeTitle}', '${ext}')">
+                            <div class="item-icon ${iconClass}">${iconEmoji}</div>
+                            <div class="item-info">
+                                <div class="item-title">${displayName}</div>
+                                <div class="item-meta">${badgeHtml} ${sizeStr}</div>
+                            </div>
+                            <div class="item-arrow">👁️</div>
+                        </div>
+                    `;
+                }
+            });
+            html += `</div>`;
+            contentArea.innerHTML = html;
+        }
+
+        // تصفية البحث الفوري
+        function filterItems() {
+            const q = document.getElementById("searchInput").value.trim().toLowerCase();
+            if (!q) {
+                renderItems(currentItems);
+                return;
+            }
+            const filtered = currentItems.filter(item =>
+                formatDisplayName(item.name, item.type === "dir").toLowerCase().includes(q)
+            );
+            renderItems(filtered);
+        }
+
+        // فتح ومعاينة الملفات بطريقة متوافقة تماماً مع Safari على الآيفون
+        function openFile(url, title, ext) {
+            const modal = document.getElementById("previewModal");
+            const modalTitle = document.getElementById("modalTitle");
+            const modalBody = document.getElementById("modalBody");
+            const downloadBtn = document.getElementById("modalDownloadBtn");
+
+            modalTitle.textContent = title;
+            downloadBtn.href = url;
+
+            if (["jpg", "jpeg", "png", "gif", "webp"].includes(ext)) {
+                modalBody.innerHTML = `<img src="${url}" alt="${title}">`;
+                modal.classList.add("open");
+            } else if (ext === "pdf") {
+                // استخدام عارض Google Docs Viewer كبديل مضمون داخل iframe في Safari لأن iOS Safari يفتح الصفحة الأولى فقط في iframe المباشر
+                const viewerUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(url)}`;
+                modalBody.innerHTML = `<iframe src="${viewerUrl}" title="${title}"></iframe>`;
+                modal.classList.add("open");
+            } else if (["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(ext)) {
+                const officeViewer = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`;
+                modalBody.innerHTML = `<iframe src="${officeViewer}" title="${title}"></iframe>`;
+                modal.classList.add("open");
+            } else {
+                // للملفات المضغوطة أو غيرها يتم فتحها/تحميلها مباشرة في Safari
+                window.open(url, "_blank");
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById("previewModal");
+            const modalBody = document.getElementById("modalBody");
+            modal.classList.remove("open");
+            modalBody.innerHTML = "";
+        }
+
+        // تسجيل Service Worker لدعم العمل السريع على الآيفون
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("sw.js").catch(() => {});
+            });
+        }
+
+        // تشغيل التطبيق وجلب الجذر عند الفتح
+        fetchDirectory("");
+    </script>
 </body>
 </html>

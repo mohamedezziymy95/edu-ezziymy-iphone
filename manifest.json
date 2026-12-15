@@ -1,0 +1,18 @@
+{
+  "name": "Edu_Ezziymy - الفيزياء والكيمياء",
+  "short_name": "Edu_Ezziymy",
+  "description": "تطبيق دروس وتمارين وفروض الفيزياء والكيمياء للأستاذ محمد الزعيم",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f4c81",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3135/3135755.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
