@@ -78,52 +78,28 @@ const Viewer = (() => {
   @media print{body{display:none!important;}}
 </style>`;
 
-  async function loadPdfJs() {
-    if (window.pdfjsLib) return window.pdfjsLib;
-    try {
-      const mod = await import('./pdfjs/pdf.mjs');
-      const lib = mod.default || mod;
-      if (lib && typeof lib.getDocument === 'function') {
-        lib.GlobalWorkerOptions.workerSrc = new URL('pdfjs/pdf.worker.mjs', location.href).href;
-        return lib;
-      }
-    } catch (_) {}
-
-    const legacyMod = await import('./pdfjs/pdf.min.mjs').catch(() => null);
-    if (legacyMod && (legacyMod.default || legacyMod).getDocument) {
-      const lib = legacyMod.default || legacyMod;
-      lib.GlobalWorkerOptions.workerSrc = new URL('pdfjs/pdf.worker.min.mjs', location.href).href;
-      return lib;
+  async function loadLocalPdfJs() {
+    if (window.pdfjsLib && typeof window.pdfjsLib.getDocument === 'function') {
+      return window.pdfjsLib;
     }
-
-    await new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.7.76/pdf.min.mjs';
-      s.type = 'module';
-      s.onload = resolve;
-      s.onerror = () => reject(new Error('تعذر تحميل مكتبة PDF.js المحلية أو الشبكية'));
-      document.head.append(s);
-    }).catch(() => {});
-
-    if (window.pdfjsLib) return window.pdfjsLib;
-    throw new Error('لم يتم العثور على ملفات pdfjs/pdf.mjs في المشروع');
+    const candidates = [
+      { js: './pdfjs/pdf.mjs', worker: 'pdfjs/pdf.worker.mjs' },
+      { js: './pdfjs/pdf.min.mjs', worker: 'pdfjs/pdf.worker.min.mjs' }
+    ];
+    for (const c of candidates) {
+      try {
+        const mod = await import(c.js);
+        const lib = mod.default || mod;
+        if (lib && typeof lib.getDocument === 'function') {
+          lib.GlobalWorkerOptions.workerSrc = new URL(c.worker, location.href).href;
+          return lib;
+        }
+      } catch (_) {}
+    }
+    throw new Error('تعذر تحميل مكتبة PDF.js المحلية (تأكد من وجود مجلد pdfjs بجانب index.html وتشغيل التطبيق عبر خادم محلي http://localhost وليس file://).');
   }
 
-  function openFallbackObject(blob, path, body) {
-    const u = URL.createObjectURL(blob);
-    const frame = document.createElement('iframe');
-    frame.title = path;
-    frame.setAttribute('sandbox', 'allow-scripts');
-    frame.src = u;
-    frame.style.width = '100%';
-    frame.style.height = '100%';
-    frame.style.border = '0';
-    body.style.padding = '0';
-    body.replaceChildren(frame);
-    return () => URL.revokeObjectURL(u);
-  }
-
-  async function renderPdfPages(pdf, body, el) {
+  async function renderPdfOnCanvas(pdf, body, el) {
     body.textContent = '';
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const containerW = Math.max(300, Math.min((body.clientWidth || window.innerWidth) - 16, 900));
@@ -214,24 +190,26 @@ const Viewer = (() => {
       body.append(frame);
     } else if (ext === 'pdf' || blob.type === 'application/pdf') {
       body.textContent = 'جارٍ فتح المستند…';
-      const rawBytes = new Uint8Array(await blob.arrayBuffer());
-
-      // تحقق سريع من ترويسة PDF (%PDF-) لتجنب الملفات التالفة أو HTML
-      const header = new TextDecoder().decode(rawBytes.slice(0, 8));
-      if (!header.includes('%PDF')) {
-        body.innerHTML = `<div style="padding:18px;text-align:center"><p style="margin-bottom:12px">الملف الذي تم جلبه ليس ملف PDF صالحاً أو يتطلب فتحه عبر العارض المباشر.</p></div>`;
-        cleanupExtra = openFallbackObject(blob, path, body);
-        return;
-      }
-
       try {
-        const pdfjs = await loadPdfJs();
-        pdfTask = pdfjs.getDocument({ data: rawBytes });
+        const rawBytes = new Uint8Array(await blob.arrayBuffer());
+        const header = new TextDecoder().decode(rawBytes.slice(0, 8));
+        if (!header.includes('%PDF')) {
+          throw new Error('المحتوى المسترجع ليس ملف PDF صالحاً.');
+        }
+        const pdfjs = await loadLocalPdfJs();
+        // استخدام disableWorker عند فتح الملفات من بروتوكول file:// لتجنب حظر Edge/Worker
+        const isFileProtocol = location.protocol === 'file:';
+        pdfTask = pdfjs.getDocument({
+          data: rawBytes,
+          disableWorker: isFileProtocol
+        });
         const pdf = await pdfTask.promise;
-        cleanupExtra = await renderPdfPages(pdf, body, el);
+        cleanupExtra = await renderPdfOnCanvas(pdf, body, el);
       } catch (e) {
-        console.warn('PDF.js fallback triggered:', e);
-        cleanupExtra = openFallbackObject(blob, path, body);
+        body.innerHTML = `<div style="padding:24px;text-align:center;max-width:520px;margin:auto">
+          <h3 style="margin-bottom:10px">تعذر عرض ملف PDF</h3>
+          <p style="color:#666;line-height:1.7">${esc(e.message || 'حدث خطأ غير متوقع')}</p>
+        </div>`;
       }
     } else if (['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) {
       const u = trackUrl(blob);

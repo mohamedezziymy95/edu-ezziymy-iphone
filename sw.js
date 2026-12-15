@@ -1,4 +1,4 @@
-const CACHE = 'edu-shell-v5-pdf-fix';
+const CACHE = 'edu-shell-v6-edge-fix';
 const CORE_FILES = [
   "./",
   "index.html",
